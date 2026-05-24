@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>気持ちの言葉ゲーム 〜ハムスター先生と学ぼう〜</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --soft-brown: #C4A882;
+    --dark-brown: #6B4C2A;
+    --gray-ham: #B0B0B0;
+    --light-gray: #E8E8E8;
+    --accent: #FF8C69;
+    --accent2: #7EC8A4;
+    --text: #3A3028;
+    --bubble: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUND ===== */
+  .bg-pattern {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: #FFF8F0;
+    background-image:
+      radial-gradient(circle at 20% 20%, #FFE8D6 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #E8F5EE 0%, transparent 50%);
+  }
+
+  .paw-prints {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .paw {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0.07;
+    transform: rotate(var(--r));
+  }
+
+  /* ===== WRAPPER ===== */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+    padding: 1rem 1rem 3rem;
+  }
+
+  /* ===== HEADER ===== */
+  .site-title {
+    text-align: center;
+    padding: 1.5rem 0 0.5rem;
+  }
+  .site-title h1 {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--dark-brown);
+    line-height: 1.4;
+  }
+  .site-title p {
+    font-size: 12px;
+    color: var(--soft-brown);
+    margin-top: 2px;
+  }
+
+  /* ===== HAMSTER SECTION ===== */
+  .ham-section {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 1rem 0 1.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .ham-wrap {
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  /* SVG hamster */
+  .hamster-svg {
+    width: 100px;
+    height: 100px;
+    display: block;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.12));
+  }
+
+  /* bounce animation */
+  @keyframes ham-bounce {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-6px) rotate(2deg); }
+  }
+  @keyframes ham-correct {
+    0%   { transform: scale(1) rotate(0); }
+    25%  { transform: scale(1.15) rotate(-8deg); }
+    50%  { transform: scale(1.15) rotate(8deg); }
+    75%  { transform: scale(1.1) rotate(-4deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes ham-wrong {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-6px); }
+    40%     { transform: translateX(6px); }
+    60%     { transform: translateX(-4px); }
+    80%     { transform: translateX(4px); }
+  }
+
+  .hamster-svg { animation: ham-bounce 2.4s ease-in-out infinite; }
+  .hamster-svg.anim-correct { animation: ham-correct 0.5s ease forwards; }
+  .hamster-svg.anim-wrong   { animation: ham-wrong 0.4s ease forwards; }
+
+  /* Speech bubble */
+  .speech {
+    background: var(--bubble);
+    border: 2px solid #E0D0C0;
+    border-radius: 16px 16px 16px 4px;
+    padding: 10px 14px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark-brown);
+    line-height: 1.5;
+    position: relative;
+    flex: 1;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    box-shadow: 2px 2px 0 #E0D0C0;
+    transition: all 0.3s;
+  }
+  .speech::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    bottom: 12px;
+    border: 5px solid transparent;
+    border-right-color: #E0D0C0;
+  }
+  .speech::after {
+    content: '';
+    position: absolute;
+    left: -7px;
+    bottom: 13px;
+    border: 4px solid transparent;
+    border-right-color: var(--bubble);
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: #E8DDD4;
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), #5BAF8A);
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .score-pill {
+    background: #FFF;
+    border: 1.5px solid #E0D0C0;
+    border-radius: 100px;
+    padding: 3px 12px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark-brown);
+    white-space: nowrap;
+  }
+  .q-counter {
+    font-size: 12px;
+    color: var(--soft-brown);
+    white-space: nowrap;
+  }
+
+  /* ===== WORD CARD ===== */
+  .word-card {
+    background: #FFF;
+    border: 2px solid #E8DDD4;
+    border-radius: 20px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    margin-bottom: 1.2rem;
+    box-shadow: 3px 3px 0 #E8DDD4;
+    transition: all 0.3s;
+  }
+  .word-hint {
+    font-size: 11px;
+    color: var(--soft-brown);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .word-main {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .word-reading {
+    font-size: 13px;
+    color: #9B8878;
+    margin-top: 6px;
+  }
+
+  @keyframes pop-in {
+    0%   { transform: scale(0.85); opacity: 0; }
+    60%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .word-card.pop { animation: pop-in 0.35s ease forwards; }
+
+  /* ===== CHOICES ===== */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+
+  .choice-btn {
+    background: #FFF;
+    border: 2px solid #E0D0C0;
+    border-radius: 14px;
+    padding: 12px 8px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 #E0D0C0;
+  }
+  .choice-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 2px 4px 0 #E0D0C0;
+    border-color: var(--soft-brown);
+  }
+  .choice-btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 1px 1px 0 #E0D0C0;
+  }
+  .choice-btn.correct {
+    background: #E8F7EF;
+    border-color: #5BAF8A;
+    color: #2A6B4C;
+    box-shadow: 2px 2px 0 #5BAF8A;
+  }
+  .choice-btn.wrong {
+    background: #FDECEA;
+    border-color: #E87070;
+    color: #8B2020;
+    box-shadow: 2px 2px 0 #E87070;
+  }
+  .choice-btn.hint-correct {
+    background: #E8F7EF;
+    border-color: #5BAF8A;
+    color: #2A6B4C;
+    opacity: 0.65;
+    box-shadow: none;
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  /* ===== NEXT BTN ===== */
+  .next-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #FFF;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: none;
+    box-shadow: 0 3px 0 #C05030;
+    letter-spacing: 0.05em;
+  }
+  .next-btn:hover { background: #F07050; transform: translateY(-1px); }
+  .next-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #C05030; }
+
+  /* ===== RESULT ===== */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .result-ham {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1rem;
+    display: block;
+    animation: ham-correct 0.6s ease 0.3s both;
+  }
+  .result-score-big {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .result-denom {
+    font-size: 18px;
+    color: var(--soft-brown);
+    margin-bottom: 0.75rem;
+  }
+  .result-msg {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark-brown);
+    margin-bottom: 1.5rem;
+  }
+  .miss-box {
+    background: #FFF;
+    border: 2px solid #E0D0C0;
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .miss-title {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--soft-brown);
+    margin-bottom: 8px;
+  }
+  .miss-item {
+    font-size: 13px;
+    color: var(--text);
+    padding: 5px 0;
+    border-bottom: 1px solid #F0E8E0;
+    display: flex;
+    gap: 6px;
+  }
+  .miss-item:last-child { border-bottom: none; }
+  .miss-word { font-weight: 700; }
+  .miss-arrow { color: var(--soft-brown); }
+  .miss-cat { color: var(--accent); font-weight: 700; }
+
+  .restart-btn {
+    background: var(--dark-brown);
+    color: #FFF;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 2.5rem;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #3A2010;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .restart-btn:hover { background: #8B6040; transform: translateY(-1px); }
+
+  /* star rating */
+  .stars { font-size: 32px; margin-bottom: 0.5rem; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+<div class="paw-prints" id="paw-prints"></div>
+
+<div class="wrapper">
+
+  <div class="site-title">
+    <h1>気持ちの言葉を分類しよう</h1>
+    <p>ジャンガリアンのハム太と一緒に勉強しよう！</p>
+  </div>
+
+  <!-- HAMSTER + SPEECH -->
+  <div class="ham-section">
+    <div class="ham-wrap">
+      <svg class="hamster-svg" id="hamster-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body -->
+        <ellipse cx="50" cy="62" rx="30" ry="26" fill="#B8B8B8"/>
+        <!-- Belly -->
+        <ellipse cx="50" cy="68" rx="18" ry="16" fill="#E0E0E0"/>
+        <!-- Head -->
+        <ellipse cx="50" cy="40" rx="24" ry="22" fill="#B8B8B8"/>
+        <!-- Cheek pouches -->
+        <ellipse cx="28" cy="46" rx="13" ry="11" fill="#CCCCCC"/>
+        <ellipse cx="72" cy="46" rx="13" ry="11" fill="#CCCCCC"/>
+        <!-- Ears -->
+        <ellipse cx="32" cy="21" rx="9" ry="8" fill="#A0A0A0"/>
+        <ellipse cx="68" cy="21" rx="9" ry="8" fill="#A0A0A0"/>
+        <ellipse cx="32" cy="21" rx="5" ry="4.5" fill="#D4A0A0"/>
+        <ellipse cx="68" cy="21" rx="5" ry="4.5" fill="#D4A0A0"/>
+        <!-- Eyes -->
+        <ellipse cx="40" cy="36" rx="5" ry="5.5" fill="#2A2020"/>
+        <ellipse cx="60" cy="36" rx="5" ry="5.5" fill="#2A2020"/>
+        <circle cx="38.5" cy="34.5" r="1.5" fill="#FFF"/>
+        <circle cx="58.5" cy="34.5" r="1.5" fill="#FFF"/>
+        <!-- Nose -->
+        <ellipse cx="50" cy="44" rx="3.5" ry="2.5" fill="#D4808080"/>
+        <ellipse cx="50" cy="44" rx="3.5" ry="2.5" fill="#C08080"/>
+        <!-- Mouth -->
+        <path d="M46 47 Q50 51 54 47" stroke="#888" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- Front paws -->
+        <ellipse cx="34" cy="83" rx="7" ry="5" fill="#B0B0B0"/>
+        <ellipse cx="66" cy="83" rx="7" ry="5" fill="#B0B0B0"/>
+        <!-- Paw toes left -->
+        <circle cx="28" cy="83" r="2.5" fill="#A8A8A8"/>
+        <circle cx="32" cy="86" r="2.5" fill="#A8A8A8"/>
+        <circle cx="37" cy="87" r="2.5" fill="#A8A8A8"/>
+        <!-- Paw toes right -->
+        <circle cx="72" cy="83" r="2.5" fill="#A8A8A8"/>
+        <circle cx="68" cy="86" r="2.5" fill="#A8A8A8"/>
+        <circle cx="63" cy="87" r="2.5" fill="#A8A8A8"/>
+        <!-- Dorsal stripe -->
+        <line x1="50" y1="22" x2="50" y2="58" stroke="#9090A0" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+        <!-- Tail stub -->
+        <ellipse cx="50" cy="88" rx="4" ry="2.5" fill="#C0C0C0"/>
+      </svg>
+    </div>
+    <div class="speech" id="speech-bubble">やあ！ぼくハム太！<br>一緒に言葉を覚えよう🌰</div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div class="progress-row">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <span class="q-counter" id="q-counter">1/10</span>
+      <span class="score-pill">⭐ <span id="score-num">0</span></span>
+    </div>
+
+    <div class="word-card" id="word-card">
+      <div class="word-hint">この言葉はどんな気持ち？</div>
+      <div class="word-main" id="word-main">　</div>
+      <div class="word-reading" id="word-reading"></div>
+    </div>
+
+    <div class="choices-grid" id="choices-grid"></div>
+
+    <button class="next-btn" id="next-btn">つぎへ ▶</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="result-screen" id="result-screen">
+    <svg class="result-ham" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="62" rx="30" ry="26" fill="#B8B8B8"/>
+      <ellipse cx="50" cy="68" rx="18" ry="16" fill="#E0E0E0"/>
+      <ellipse cx="50" cy="40" rx="24" ry="22" fill="#B8B8B8"/>
+      <ellipse cx="28" cy="46" rx="13" ry="11" fill="#CCCCCC"/>
+      <ellipse cx="72" cy="46" rx="13" ry="11" fill="#CCCCCC"/>
+      <ellipse cx="32" cy="21" rx="9" ry="8" fill="#A0A0A0"/>
+      <ellipse cx="68" cy="21" rx="9" ry="8" fill="#A0A0A0"/>
+      <ellipse cx="32" cy="21" rx="5" ry="4.5" fill="#D4A0A0"/>
+      <ellipse cx="68" cy="21" rx="5" ry="4.5" fill="#D4A0A0"/>
+      <ellipse cx="40" cy="36" rx="5" ry="5.5" fill="#2A2020"/>
+      <ellipse cx="60" cy="36" rx="5" ry="5.5" fill="#2A2020"/>
+      <circle cx="38.5" cy="34.5" r="1.5" fill="#FFF"/>
+      <circle cx="58.5" cy="34.5" r="1.5" fill="#FFF"/>
+      <ellipse cx="50" cy="44" rx="3.5" ry="2.5" fill="#C08080"/>
+      <!-- happy eyes -->
+      <path d="M36 34 Q40 30 44 34" stroke="#2A2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M56 34 Q60 30 64 34" stroke="#2A2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- big smile -->
+      <path d="M42 47 Q50 55 58 47" stroke="#888" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="34" cy="83" rx="7" ry="5" fill="#B0B0B0"/>
+      <ellipse cx="66" cy="83" rx="7" ry="5" fill="#B0B0B0"/>
+      <line x1="50" y1="22" x2="50" y2="58" stroke="#9090A0" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+    </svg>
+
+    <div class="stars" id="stars">⭐⭐⭐</div>
+    <div class="result-score-big" id="result-score-big">0</div>
+    <div class="result-denom">点 / <span id="result-total">10</span>問</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="miss-box" id="miss-box" style="display:none">
+      <div class="miss-title">まちがえた言葉：</div>
+      <div id="miss-list"></div>
+    </div>
+    <button class="restart-btn" onclick="startGame()">もう一度チャレンジ！ 🌰</button>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const EMOTIONS = {
+  'うれしい': { emoji: '😊', msgs: ['やったー！✨','すごい！🌟','ぴょんぴょん！🐾'], words: [
+    {w:'楽しい',r:'たのしい'},{w:'めでたい',r:''},{w:'浮かれる',r:'うかれる'},
+    {w:'はしゃぐ',r:''},{w:'心が弾む',r:'こころがはずむ'},{w:'胸を躍らせる',r:'むねをおどらせる'},
+    {w:'いそいそ',r:''},{w:'小躍り',r:'こおどり'},{w:'歓喜',r:'かんき'},
+    {w:'有頂天',r:'うちょうてん'},{w:'うれし涙',r:'うれしなみだ'}
+  ]},
+  'かなしい': { emoji: '😢', msgs: ['正解！えらい！','よくわかったね！','その通り！'], words: [
+    {w:'もの悲しい',r:'ものがなしい'},{w:'切ない',r:'せつない'},{w:'やるせない',r:''},
+    {w:'嘆く',r:'なげく'},{w:'憂える',r:'うれえる'},{w:'胸がつかえる',r:'むねがつかえる'},
+    {w:'胸が張り裂ける',r:'むねがはりさける'},{w:'悲痛',r:'ひつう'},{w:'悲惨',r:'ひさん'},
+    {w:'落ち込む',r:'おちこむ'},{w:'絶望',r:'ぜつぼう'},{w:'傷つく',r:'きずつく'}
+  ]},
+  'おこる': { emoji: '😠', msgs: ['正解！すごい！','よく知ってるね！','やるじゃん！'], words: [
+    {w:'憤る',r:'いきどおる'},{w:'腹が立つ',r:'はらがたつ'},{w:'頭に血が上る',r:'あたまにちがのぼる'},
+    {w:'血相を変える',r:'けっそうをかえる'},{w:'青筋を立てる',r:'あおすじをたてる'},
+    {w:'わなわな',r:''},{w:'仏頂面',r:'ぶっちょうづら'},{w:'逆上',r:'ぎゃくじょう'},
+    {w:'激高',r:'げきこう'},{w:'かっとなる',r:''},{w:'いまいましい',r:''},
+    {w:'しゃくにさわる',r:''},{w:'八つ当たり',r:'やつあたり'}
+  ]},
+  'はずかしい': { emoji: '😳', msgs: ['正解！🌸','よくできました！','さすが！'], words: [
+    {w:'照れる',r:'てれる'},{w:'面映ゆい',r:'おもばゆい'},{w:'きまりが悪い',r:'きまりがわるい'},
+    {w:'ばつが悪い',r:'ばつがわるい'},{w:'肩身がせまい',r:'かたみがせまい'},
+    {w:'面目ない',r:'めんぼくない'},{w:'穴があったら入りたい',r:'あながあったらはいりたい'},
+    {w:'はにかむ',r:''},{w:'赤面',r:'せきめん'},{w:'羞恥',r:'しゅうち'},
+    {w:'顔から火が出る',r:'かおからひがでる'},{w:'照れくさい',r:'てれくさい'}
+  ]},
+  'おちこむ': { emoji: '😔', msgs: ['正解！よくわかった！','すばらしい！','さすがだね！'], words: [
+    {w:'しょげる',r:''},{w:'ふさぎこむ',r:''},{w:'めいる',r:''},
+    {w:'へこむ',r:''},{w:'くじける',r:''},{w:'めげる',r:''},
+    {w:'がっかり',r:''},{w:'気を落とす',r:'きをおとす'},{w:'失望',r:'しつぼう'},
+    {w:'うなだれる',r:''}
+  ]},
+  'こわい': { emoji: '😨', msgs: ['正解！よくできた！','ナイス！','正解！🐾'], words: [
+    {w:'恐れる',r:'おそれる'},{w:'おびえる',r:''},{w:'へっぴり腰',r:'へっぴりごし'},
+    {w:'ひるむ',r:''},{w:'青くなる',r:'あおくなる'},{w:'背筋が寒くなる',r:'せすじがさむくなる'},
+    {w:'ぞっとする',r:''},{w:'おじけづく',r:''},{w:'足がすくむ',r:'あしがすくむ'},
+    {w:'血の気が引く',r:'ちのけがひく'},{w:'身の毛がよだつ',r:'みのけがよだつ'},
+    {w:'肝を冷やす',r:'きもをひやす'}
+  ]},
+  'おどろく': { emoji: '😲', msgs: ['正解！びっくり！','よく知ってるね！','すごい！✨'], words: [
+    {w:'たまげる',r:''},{w:'耳を疑う',r:'みみをうたがう'},{w:'唖然',r:'あぜん'},
+    {w:'息をのむ',r:'いきをのむ'},{w:'仰天',r:'ぎょうてん'},{w:'目を丸くする',r:'めをまるくする'},
+    {w:'あっと言わせる',r:'あっといわせる'},{w:'腰をぬかす',r:'こしをぬかす'},
+    {w:'あっけにとられる',r:''}
+  ]},
+  'あわてる': { emoji: '😰', msgs: ['正解！🌰','よくわかった！','さすが！'], words: [
+    {w:'あせる',r:''},{w:'うろたえる',r:''},{w:'とまどう',r:''},
+    {w:'動転',r:'どうてん'},{w:'右往左往',r:'うおうさおう'}
+  ]},
+  'しんぱい': { emoji: '😟', msgs: ['正解！！','よくできた！','えらい！🌟'], words: [
+    {w:'不安',r:'ふあん'},{w:'心細い',r:'こころぼそい'},{w:'やきもき',r:''},
+    {w:'気がかり',r:'きがかり'},{w:'はらはら',r:''}
+  ]}
+};
+
+const WRONG_MSGS = [
+  'ざんねん…でも次は大丈夫！','むむ…覚えておこうね🌰','惜しい！次はいける！'
+];
+
+const KEYS = Object.keys(EMOTIONS);
+const TOTAL = 10;
+
+let questions=[], current=0, score=0, answered=false, missed=[];
+
+// === PAWS ===
+(function(){
+  const pp = document.getElementById('paw-prints');
+  for(let i=0;i<30;i++){
+    const d = document.createElement('div');
+    d.className='paw';
+    d.textContent='🐾';
+    d.style.left=Math.random()*100+'%';
+    d.style.top=Math.random()*100+'%';
+    d.style['--r']=Math.random()*360+'deg';
+    pp.appendChild(d);
+  }
+})();
+
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+function buildQs(){
+  const pool=[];
+  KEYS.forEach(k=>EMOTIONS[k].words.forEach(w=>pool.push({word:w.w,reading:w.r,answer:k})));
+  return shuffle(pool).slice(0,TOTAL);
+}
+
+function getChoices(correct){
+  const others=shuffle(KEYS.filter(k=>k!==correct)).slice(0,3);
+  return shuffle([correct,...others]);
+}
+
+function setSpeech(txt){ document.getElementById('speech-bubble').innerHTML=txt; }
+
+function animHam(type){
+  const el=document.getElementById('hamster-svg');
+  el.classList.remove('anim-correct','anim-wrong');
+  void el.offsetWidth;
+  el.classList.add(type==='correct'?'anim-correct':'anim-wrong');
+  setTimeout(()=>el.classList.remove('anim-correct','anim-wrong'),600);
+}
+
+function startGame(){
+  questions=buildQs(); current=0; score=0; answered=false; missed=[];
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('game-screen').style.display='block';
+  setSpeech('さあ始めよう！🌰<br>正しい気持ちを選んでね！');
+  renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  const q=questions[current];
+  document.getElementById('q-counter').textContent=(current+1)+'/'+TOTAL;
+  document.getElementById('progress-fill').style.width=((current/TOTAL)*100)+'%';
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('next-btn').style.display='none';
+
+  const wc=document.getElementById('word-card');
+  wc.classList.remove('pop');
+  void wc.offsetWidth;
+  wc.classList.add('pop');
+
+  document.getElementById('word-main').textContent=q.word;
+  document.getElementById('word-reading').textContent=q.reading?'（'+q.reading+'）':'';
+
+  const choices=getChoices(q.answer);
+  const grid=document.getElementById('choices-grid');
+  grid.innerHTML='';
+  choices.forEach(em=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML='<span>'+EMOTIONS[em].emoji+'</span><span>'+em+'</span>';
+    btn.onclick=()=>handleChoice(em,btn,choices);
+    grid.appendChild(btn);
+  });
+}
+
+function handleChoice(chosen,btn,choices){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  const correct=q.answer;
+
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    const lbl=b.querySelector('span:last-child').textContent;
+    if(lbl===correct && b!==btn) b.classList.add('hint-correct');
+  });
+
+  if(chosen===correct){
+    score++;
+    btn.classList.add('correct');
+    animHam('correct');
+    const ms=EMOTIONS[correct].msgs;
+    setSpeech(ms[Math.floor(Math.random()*ms.length)]);
+  } else {
+    btn.classList.add('wrong');
+    animHam('wrong');
+    const wm=WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
+    setSpeech(wm+'<br>正解は「'+correct+'」だよ');
+    missed.push({word:q.word,answer:correct});
+  }
+  document.getElementById('next-btn').style.display='block';
+  document.getElementById('next-btn').textContent=current<TOTAL-1?'つぎの問題へ ▶':'結果を見る ▶';
+}
+
+document.getElementById('next-btn').onclick=()=>{
+  current++;
+  if(current>=TOTAL) showResult();
+  else renderQ();
+};
+
+function showResult(){
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  document.getElementById('result-score-big').textContent=score;
+  document.getElementById('result-total').textContent=TOTAL;
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('q-counter').textContent=TOTAL+'/'+TOTAL;
+
+  const pct=score/TOTAL;
+  let msg='',stars='';
+  if(pct===1){msg='🏆 パーフェクト！ハム太も大喜び！';stars='⭐⭐⭐';}
+  else if(pct>=0.8){msg='🌟 とても上手！すごいね！';stars='⭐⭐⭐';}
+  else if(pct>=0.6){msg='👍 よくできました！もう少し！';stars='⭐⭐';}
+  else if(pct>=0.4){msg='💪 がんばれ！また挑戦しよう！';stars='⭐';}
+  else{msg='🌰 ハム太も応援してるよ！';stars='⭐';}
+
+  document.getElementById('result-msg').textContent=msg;
+  document.getElementById('stars').textContent=stars;
+  setSpeech('おつかれさま！<br>'+score+'問正解だったよ！');
+
+  if(missed.length>0){
+    const ml=document.getElementById('miss-list');
+    ml.innerHTML=missed.map(m=>`<div class="miss-item"><span class="miss-word">「${m.word}」</span><span class="miss-arrow">→</span><span class="miss-cat">${m.answer}</span></div>`).join('');
+    document.getElementById('miss-box').style.display='block';
+  } else {
+    document.getElementById('miss-box').style.display='none';
+  }
+}
+
+startGame();
+</script>
+</body>
+</html>
